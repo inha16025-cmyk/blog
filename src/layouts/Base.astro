@@ -1,0 +1,58 @@
+---
+import '../styles.css';
+import { settings, categories, url, base } from '../lib/site';
+import { menuLinks } from '../lib/blog.mjs';
+const { title } = Astro.props;
+const defaults = { font: settings.font, size: settings.size, leading: settings.leading, width: 'medium' };
+const groups = [
+  ['font', '글꼴', [['batang', '바탕'], ['dotum', '돋움']]],
+  ['size', '크기', [['small', '작게'], ['medium', '보통'], ['large', '크게']]],
+  ['leading', '줄간격', [['narrow', '좁게'], ['normal', '보통'], ['wide', '넓게']]],
+  ['width', '폭', [['narrow', '좁게'], ['medium', '보통'], ['wide', '넓게']]],
+];
+---
+<!doctype html>
+<html lang="ko" data-theme={settings.theme} data-font={defaults.font} data-size={defaults.size} data-leading={defaults.leading} data-width="medium">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title ? `${title} · ${settings.title}` : settings.title}</title>
+    <script is:inline>
+      try { Object.assign(document.documentElement.dataset, JSON.parse(localStorage.getItem('reader') || '{}')); } catch {}
+    </script>
+  </head>
+  <body>
+    <header>
+      <div>
+        <a class="name" href={base}>{settings.title}</a>
+        {settings.tagline && <p class="meta">{settings.tagline}</p>}
+      </div>
+      <nav>{menuLinks(settings.menu, categories, url()).map((m) => <a href={m.href}>{m.label}</a>)}</nav>
+    </header>
+    <main><slot /></main>
+    <div class="panel" id="panel" hidden>
+      {groups.map(([key, label, options]) => (
+        <div><span>{label}</span>{(options as string[][]).map(([v, n]) => <button data-k={key} data-v={v}>{n}</button>)}</div>
+      ))}
+    </div>
+    <button class="fab" aria-label="읽기 설정" aria-expanded="false" aria-controls="panel">가</button>
+    <script>
+      const root = document.documentElement;
+      const panel = document.getElementById('panel')!;
+      const fab = document.querySelector('.fab')!;
+      const buttons = panel.querySelectorAll('button');
+      const mark = () => buttons.forEach((b) => b.setAttribute('aria-pressed', String(root.dataset[b.dataset.k!] === b.dataset.v)));
+      fab.addEventListener('click', () => { panel.hidden = !panel.hidden; fab.setAttribute('aria-expanded', String(!panel.hidden)); });
+      buttons.forEach((b) => b.addEventListener('click', () => {
+        root.dataset[b.dataset.k!] = b.dataset.v;
+        try {
+          const saved = JSON.parse(localStorage.getItem('reader') || '{}');
+          localStorage.setItem('reader', JSON.stringify({ ...saved, [b.dataset.k!]: b.dataset.v }));
+        } catch {}
+        mark();
+      }));
+      mark();
+    </script>
+  </body>
+</html>

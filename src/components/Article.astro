@@ -1,0 +1,27 @@
+---
+import { render } from 'astro:content';
+import { url, day, categories, allSeries } from '../lib/site';
+import { categoryName, norm } from '../lib/blog.mjs';
+const { post } = Astro.props;
+const { Content } = await render(post);
+const series = (await allSeries()).find((s) => norm(s.id) === norm(post.data.series));
+const i = series ? series.episodes.findIndex((p) => p.id === post.id) : -1;
+const prev = series?.episodes[i - 1];
+const next = series?.episodes[i + 1];
+---
+<article>
+  <h1>{post.data.title}</h1>
+  <p class="meta">
+    {day(post.data.date)}
+    {post.data.category && <> · <a href={categories.some((c) => c.id === post.data.category) ? url(`category/${post.data.category}/`) : undefined}>{categoryName(categories, post.data.category)}</a></>}
+    {series && <> · <a href={url(`series/${series.id}/`)}>{series.data.title}</a> {i + 1}화</>}
+  </p>
+  <div class="body"><Content /></div>
+  {series && (
+    <nav class="around">
+      <span>{prev && <a href={url(`posts/${prev.id}/`)}>← 이전 화</a>}</span>
+      <a href={url(`series/${series.id}/`)}>목차</a>
+      <span>{next && <a href={url(`posts/${next.id}/`)}>다음 화 →</a>}</span>
+    </nav>
+  )}
+</article>

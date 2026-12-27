@@ -1,0 +1,6 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { posts } from '../../lib/site';
+---
+<Base title="글"><h1>글</h1><PostList posts={await posts()} /></Base>

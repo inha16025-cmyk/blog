@@ -1,0 +1,13 @@
+---
+import { url, day, excerpt } from '../lib/site';
+const { posts, numbered = false } = Astro.props;
+---
+{posts.length === 0 && <p class="meta">아직 글이 없습니다.</p>}
+<ul class="rows">
+  {posts.map((p, i) => (
+    <li><a href={url(`posts/${p.id}/`)}>
+      <div class="meta">{numbered && <>{i + 1}화<br /></>}{day(p.data.date)}</div>
+      <div><h3>{p.data.title}</h3><p>{excerpt(p)}</p></div>
+    </a></li>
+  ))}
+</ul>

@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import Article from '../components/Article.astro';
+import PostList from '../components/PostList.astro';
+import SeriesViews from '../components/SeriesViews.astro';
+import { settings, url, posts, allSeries } from '../lib/site';
+import { norm } from '../lib/blog.mjs';
+const all = await posts();
+const latest = settings.home === 'latest' ? all[0] : undefined;
+const series = latest && (await allSeries()).find((s) => norm(s.id) === norm(latest.data.series));
+---
+<Base>
+  {latest ? <Article post={latest} /> : <><p class="label">최근 글</p><PostList posts={all} /></>}
+  {series && (
+    <>
+      <p class="label"><a href={url(`series/${series.id}/`)}>글타래 · {series.data.title} ({series.data.complete ? '완결' : '연재 중'}) →</a></p>
+      <SeriesViews episodes={series.episodes} />
+    </>
+  )}
+</Base>

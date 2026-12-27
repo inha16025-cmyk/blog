@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url, allSeries } from '../../lib/site';
+const list = await allSeries();
+---
+<Base title="글타래">
+  <h1>글타래</h1>
+  {list.length === 0 && <p class="meta">아직 글타래가 없습니다.</p>}
+  <ul class="rows">
+    {list.map((s) => (
+      <li><a href={url(`series/${s.id}/`)}>
+        <div class="meta">{s.episodes.length}화<br />{s.data.complete ? '완결' : '연재 중'}</div>
+        <div><h3>{s.data.title}</h3><p>{s.data.description}</p></div>
+      </a></li>
+    ))}
+  </ul>
+</Base>

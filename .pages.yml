@@ -1,0 +1,74 @@
+# Pages CMS (https://pagescms.org) editor setup
+media:
+  input: public/media
+  output: /blog/media
+
+content:
+  - name: posts
+    label: 글
+    type: collection
+    path: src/content/posts
+    filename: '{primary}.md'
+    view:
+      fields: [title, date, published]
+      primary: title
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: 제목, type: string, required: true }
+      - { name: date, label: 날짜, type: date, required: true }
+      - { name: published, label: 발행, type: boolean, default: false }
+      - { name: series, label: 글타래, type: reference, options: { collection: series, value: '{basename}', label: '{fields.title}', search: fields.title } }
+      - { name: category, label: 분류, type: reference, options: { collection: categories, value: '{id}', label: '{name}', search: name } }
+      - { name: summary, label: 미리보기 문장, type: text }
+      - { name: body, label: 본문, type: rich-text }
+
+  - name: series
+    label: 글타래
+    type: collection
+    path: src/content/series
+    filename: '{primary}.md'
+    view: { fields: [title, complete], primary: title }
+    fields:
+      - { name: title, label: 제목, type: string, required: true }
+      - { name: description, label: 소개글, type: text }
+      - { name: complete, label: 완결, type: boolean, default: false }
+
+  - name: categories
+    label: 분류
+    type: file
+    path: src/data/categories.json
+    list: true
+    fields:
+      - { name: id, type: uuid }
+      - { name: name, label: 이름, type: string, required: true }
+
+  - name: settings
+    label: 설정
+    type: file
+    path: src/data/settings.json
+    fields:
+      - { name: title, label: 블로그 이름, type: string, required: true }
+      - { name: tagline, label: 한 줄 소개, type: string }
+      - { name: theme, label: 색, type: select, options: { values: [{ value: hush, label: 회백 }, { value: paper, label: 미색 }, { value: night, label: 밤 }] } }
+      - { name: font, label: 기본 글꼴, type: select, options: { values: [{ value: batang, label: 바탕 }, { value: dotum, label: 돋움 }] } }
+      - { name: size, label: 글자 크기, type: select, options: { values: [{ value: small, label: 작게 }, { value: medium, label: 보통 }, { value: large, label: 크게 }] } }
+      - { name: leading, label: 줄간격, type: select, options: { values: [{ value: narrow, label: 좁게 }, { value: normal, label: 보통 }, { value: wide, label: 넓게 }] } }
+      - { name: home, label: 첫 화면, type: select, options: { values: [{ value: latest, label: 최신 글 }, { value: list, label: 글 목록 }] } }
+      - { name: seriesView, label: 글타래 기본 보기, type: select, options: { values: [{ value: toc, label: 목차 }, { value: list, label: 목록 }, { value: full, label: 이어읽기 }] } }
+      - name: menu
+        label: 메뉴
+        type: object
+        list: true
+        fields:
+          - { name: label, label: 이름, type: string, required: true }
+          - { name: type, label: 연결, type: select, required: true, options: { values: [{ value: posts, label: 전체 글 }, { value: series, label: 글타래 }, { value: category, label: 분류 }, { value: about, label: 소개 }, { value: search, label: 검색 }] } }
+          - { name: category, label: 분류 (연결이 분류일 때), type: reference, options: { collection: categories, value: '{id}', label: '{name}', search: name } }
+          - { name: visible, label: 보임, type: boolean, default: true }
+
+  - name: about
+    label: 소개 페이지
+    type: file
+    path: src/content/pages/about.md
+    fields:
+      - { name: title, label: 제목, type: string, required: true }
+      - { name: body, label: 본문, type: rich-text }

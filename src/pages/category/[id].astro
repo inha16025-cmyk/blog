@@ -1,0 +1,10 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { categories, posts } from '../../lib/site';
+export async function getStaticPaths() {
+  return categories.map((category: { id: string; name: string }) => ({ params: { id: category.id }, props: { category } }));
+}
+const { category } = Astro.props;
+---
+<Base title={category.name}><h1>{category.name}</h1><PostList posts={(await posts()).filter((p) => p.data.category === category.id)} /></Base>

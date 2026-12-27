@@ -1,0 +1,16 @@
+{
+  "title": "문 뒤의 정원",
+  "tagline": "",
+  "theme": "hush",
+  "font": "batang",
+  "size": "medium",
+  "leading": "normal",
+  "home": "latest",
+  "seriesView": "toc",
+  "menu": [
+    { "label": "글", "type": "posts", "visible": true },
+    { "label": "글타래", "type": "series", "visible": true },
+    { "label": "소개", "type": "about", "visible": false },
+    { "label": "검색", "type": "search", "visible": true }
+  ]
+}

@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import SeriesViews from '../../components/SeriesViews.astro';
+import { allSeries } from '../../lib/site';
+export async function getStaticPaths() {
+  return (await allSeries()).map((series) => ({ params: { id: series.id }, props: { series } }));
+}
+const { series } = Astro.props;
+---
+<Base title={series.data.title}>
+  <h1>{series.data.title}</h1>
+  <p class="meta">글타래 · {series.episodes.length}화 · {series.data.complete ? '완결' : '연재 중'}</p>
+  {series.data.description && <p>{series.data.description}</p>}
+  <SeriesViews episodes={series.episodes} />
+</Base>

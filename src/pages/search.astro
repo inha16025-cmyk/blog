@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/site';
+---
+<Base title="검색">
+  <input type="search" placeholder="제목이나 본문에서 찾기" aria-label="검색어" data-index={url('search.json')} />
+  <ul class="rows" id="found"></ul>
+  <p class="meta" id="none" hidden>찾은 글이 없습니다.</p>
+</Base>
+<script>
+  const input = document.querySelector<HTMLInputElement>('input[type=search]')!;
+  const list = document.getElementById('found')!;
+  const none = document.getElementById('none')!;
+  const index: Promise<{ title: string; href: string; text: string }[]> = fetch(input.dataset.index!).then((r) => r.json());
+  input.addEventListener('input', async () => {
+    const q = input.value.normalize('NFC').trim().toLowerCase();
+    const hits = q ? (await index).filter((p) => (p.title + ' ' + p.text).toLowerCase().includes(q)) : [];
+    list.replaceChildren(...hits.map((p) => {
+      const li = document.createElement('li');
+      const a = li.appendChild(document.createElement('a'));
+      a.href = p.href;
+      a.appendChild(document.createElement('div'));
+      a.appendChild(document.createElement('h3')).textContent = p.title;
+      return li;
+    }));
+    none.hidden = !q || hits.length > 0;
+  });
+</script>

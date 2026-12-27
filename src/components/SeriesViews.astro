@@ -1,0 +1,29 @@
+---
+import { render } from 'astro:content';
+import PostList from './PostList.astro';
+import { settings, url } from '../lib/site';
+const { episodes } = Astro.props;
+const views = [['toc', '목차'], ['list', '목록'], ['full', '이어읽기']];
+const full = await Promise.all(episodes.map(async (p) => ({ p, Content: (await render(p)).Content })));
+---
+{episodes.length === 0 ? <p class="meta">아직 발행한 화가 없습니다.</p> : (
+  <div class="series">
+    <div class="tabs">{views.map(([v, n]) => <button data-view={v} aria-pressed={String(v === settings.seriesView)}>{n}</button>)}</div>
+    <ul class="toc" data-pane="toc" hidden={settings.seriesView !== 'toc'}>
+      {episodes.map((p, i) => <li><a href={url(`posts/${p.id}/`)}>{i + 1}. {p.data.title}<i /><span class="meta">{Math.max(1, Math.round((p.body ?? '').length / 500))}분</span></a></li>)}
+    </ul>
+    <div data-pane="list" hidden={settings.seriesView !== 'list'}><PostList posts={episodes} numbered /></div>
+    <div data-pane="full" hidden={settings.seriesView !== 'full'}>
+      {full.map(({ p, Content }, i) => <article><h1>{i + 1}. {p.data.title}</h1><div class="body"><Content /></div></article>)}
+    </div>
+  </div>
+)}
+<script>
+  document.querySelectorAll('.series').forEach((box) => {
+    const tabs = box.querySelectorAll<HTMLButtonElement>('[data-view]');
+    tabs.forEach((tab) => tab.addEventListener('click', () => {
+      tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
+      box.querySelectorAll<HTMLElement>('[data-pane]').forEach((p) => (p.hidden = p.dataset.pane !== tab.dataset.view));
+    }));
+  });
+</script>

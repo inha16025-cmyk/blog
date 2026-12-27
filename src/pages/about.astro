@@ -1,0 +1,10 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+const page = (await getCollection('pages')).find((p) => p.id === 'about');
+const Content = page && (await render(page)).Content;
+---
+<Base title={page?.data.title ?? '소개'}>
+  <h1>{page?.data.title ?? '소개'}</h1>
+  <div class="body">{Content && <Content />}</div>
+</Base>
