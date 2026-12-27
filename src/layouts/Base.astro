@@ -31,6 +31,7 @@ const groups = [
       <nav>{menuLinks(settings.menu, categories, url()).map((m) => <a href={m.href}>{m.label}</a>)}</nav>
     </header>
     <main><slot /></main>
+    <footer><a href="https://app.pagescms.org/github/inha16025-cmyk/blog/main" rel="noopener">글쓰기</a></footer>
     <div class="panel" id="panel" hidden>
       {groups.map(([key, label, options]) => (
         <div><span>{label}</span>{(options as string[][]).map(([v, n]) => <button data-k={key} data-v={v}>{n}</button>)}</div>
