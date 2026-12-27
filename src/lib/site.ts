@@ -14,3 +14,7 @@ export const allSeries = async () => {
 export const day = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '.');
 export const excerpt = (p: { body?: string; data: { summary?: string | null } }) =>
   p.data.summary || (p.body ?? '').replace(/!\[[^\]]*\]\([^)]*\)|[#>*_`]|\]\([^)]*\)|\[/g, '').trim().slice(0, 120);
+
+const editorRoot = 'https://app.pagescms.org/github/inha16025-cmyk/blog/main';
+export const editUrl = (collection: string, filePath = '') =>
+  `${editorRoot}/collection/${collection}/entry/${filePath.split('/').map(encodeURIComponent).join('/')}`;

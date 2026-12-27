@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
 import PostList from './PostList.astro';
-import { settings, url } from '../lib/site';
+import { settings, url, editUrl } from '../lib/site';
 const { episodes } = Astro.props;
 const views = [['toc', '목차'], ['list', '목록'], ['full', '이어읽기']];
 const full = await Promise.all(episodes.map(async (p) => ({ p, Content: (await render(p)).Content })));
@@ -14,7 +14,7 @@ const full = await Promise.all(episodes.map(async (p) => ({ p, Content: (await r
     </ul>
     <div data-pane="list" hidden={settings.seriesView !== 'list'}><PostList posts={episodes} numbered /></div>
     <div data-pane="full" hidden={settings.seriesView !== 'full'}>
-      {full.map(({ p, Content }, i) => <article><h1>{i + 1}. {p.data.title}</h1><div class="body"><Content /></div></article>)}
+      {full.map(({ p, Content }, i) => <article><h1>{i + 1}. {p.data.title}</h1><p class="meta"><a class="edit" href={editUrl('posts', p.filePath)}>수정</a></p><div class="body"><Content /></div></article>)}
     </div>
   </div>
 )}

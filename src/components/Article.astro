@@ -1,6 +1,6 @@
 ---
 import { render } from 'astro:content';
-import { url, day, categories, allSeries } from '../lib/site';
+import { url, day, categories, allSeries, editUrl } from '../lib/site';
 import { categoryName, norm } from '../lib/blog.mjs';
 const { post } = Astro.props;
 const { Content } = await render(post);
@@ -15,6 +15,7 @@ const next = series?.episodes[i + 1];
     {day(post.data.date)}
     {post.data.category && <> · <a href={categories.some((c) => c.id === post.data.category) ? url(`category/${post.data.category}/`) : undefined}>{categoryName(categories, post.data.category)}</a></>}
     {series && <> · <a href={url(`series/${series.id}/`)}>{series.data.title}</a> {i + 1}화</>}
+    · <a class="edit" href={editUrl('posts', post.filePath)}>수정</a>
   </p>
   <div class="body"><Content /></div>
   {series && (

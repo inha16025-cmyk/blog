@@ -52,3 +52,4 @@ input[type=search] { width:100%; border-bottom:1px solid var(--sub); padding:8px
 @media (max-width:520px) { .rows a { grid-template-columns:1fr; gap:4px } .body { text-align:left } }
 [hidden] { display:none !important }
 footer { max-width:var(--w); margin:72px auto 0; text-align:center; font-size:13px; color:var(--sub) }
+.edit { text-decoration:underline; text-underline-offset:3px }
